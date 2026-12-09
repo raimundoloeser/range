@@ -13,7 +13,7 @@ El ciclo actual contiene 90 preguntas, con una edición diaria durante 30 días 
 | Categoría | Composición del ciclo de 30 |
 | --- | --- |
 | Macroeconomía y mundo real | 22 Latinoamérica, 5 economías globales, 3 otras referencias económicas |
-| Empresas e industrias | 30 compañías latinoamericanas de nueve países |
+| Empresas e industrias | 30 compañías latinoamericanas de seis países |
 | Estimaciones y razonamiento | 12 magnitudes reales, 10 ejercicios Fermi de negocios, 8 ejercicios físicos y matemáticos |
 
 Prioriza Brasil, Chile, Argentina, Perú, Colombia y México. Alterna países, compañías, sectores y métricas dentro de cada edición y entre días consecutivos. En macro, prioriza anclas reutilizables de actividad, cuentas fiscales, mercado laboral, política monetaria y sector externo, junto a comparaciones de crédito, infraestructura y energía. En empresas, alterna magnitudes financieras con rentabilidad, solvencia, escala operativa, economía unitaria, participación, sensibilidad y valorización. Selecciona compañías destacadas por su escala en el mercado local, por su presencia en un índice bursátil público o por su relevancia sectorial. Usa divulgaciones públicas y especifica el período y el alcance de cada métrica.
@@ -24,7 +24,7 @@ Cada ficha lleva un ID, categoría, subcategoría, grupo editorial, enunciado, p
 - **Cálculo.** Muestra la fórmula, las bases y los supuestos. Enlaza el origen de los insumos reales. Si los insumos son hipotéticos, inclúyelos en el enunciado y declara el escenario.
 - **Estimación.** Declara el escenario central y las condiciones. Incluye un rango reproducible al variar los supuestos principales. Presenta los valores como estimaciones y aplica el error al punto central.
 
-El universo de Empresas e industrias incluye compañías vinculadas a Argentina, Brasil, Chile, Colombia, Ecuador, México, Panamá, Perú y Uruguay. En Macroeconomía también se incorporan referencias de Costa Rica, Guatemala y República Dominicana. Los reportes y las series utilizados son públicos.
+El universo regional se concentra en Argentina, Brasil, Chile, Colombia, México y Perú. Los indicadores de economías globales y del mundo se usan como referencias macroeconómicas. Los reportes y las series utilizados son públicos.
 
 ## Abrir en tu Mac
 
