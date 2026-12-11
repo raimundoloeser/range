@@ -1,11 +1,34 @@
 import { dayIndex, relativeError } from './game.js'
+import { questionById, questionsForDay, twoQuestionStart } from './questions.js'
 
 export const storageKey = 'range-attempts-v1'
+const renamedUnits = {
+  'billones de BRL': 'BRL trillions',
+  'billones de COP': 'COP trillions',
+  'billones de USD': 'USD trillions',
+  'miles de millones de USD': 'USD billions',
+}
+
+function normalizeAttempt(attempt) {
+  const question = questionById(attempt.questionId)
+  if (!question) return attempt
+  if (question.previousUnit && attempt.unit === question.previousUnit) {
+    return {
+      ...attempt, unit: question.unit, prompt: question.prompt,
+      answer: attempt.answer / question.previousDivisor,
+      estimate: attempt.estimate / question.previousDivisor,
+    }
+  }
+  if (renamedUnits[attempt.unit] === question.unit) {
+    return { ...attempt, unit: question.unit, prompt: question.prompt }
+  }
+  return attempt
+}
 
 export function readAttempts() {
   try {
     const data = JSON.parse(localStorage.getItem(storageKey))
-    return Array.isArray(data) ? data : []
+    return Array.isArray(data) ? data.map(normalizeAttempt) : []
   } catch {
     return []
   }
@@ -37,8 +60,12 @@ export function streak(attempts, today) {
   const completed = new Set()
   for (const [day, rows] of groupByDay(attempts)) {
     const current = new Set(rows.map(({ questionId }) => questionId).filter(Boolean))
-    const legacy = new Set(rows.filter(row => !row.questionId).map(({ index }) => index))
-    if (current.size >= 3 || [0, 1, 2].every(index => legacy.has(index))) completed.add(dayIndex(day))
+    if (day >= twoQuestionStart) {
+      if (questionsForDay(day).every(question => current.has(question.id))) completed.add(dayIndex(day))
+    } else {
+      const legacy = new Set(rows.filter(row => !row.questionId).map(({ index }) => index))
+      if (current.size >= 3 || [0, 1, 2].every(index => legacy.has(index))) completed.add(dayIndex(day))
+    }
   }
 
   let date = dayIndex(today)

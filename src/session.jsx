@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bookmark, ChevronRight, Circle, CircleCheck, CircleDot, ExternalLink } from 'lucide-react'
+import { Bookmark, ChevronRight, Circle, CircleCheck, CircleDot, ExternalLink, LockKeyhole } from 'lucide-react'
 import { meanError } from './activity.js'
 import { errorResult, formatDate, formatNumber, formatPercent, formatStreak } from './format.js'
 import { parseEstimate } from './game.js'
@@ -8,7 +8,7 @@ import { BackButton, Heading, Metrics, PrimaryButton, Segments, categoryIcons, s
 
 const types = { observado: 'Dato observado', calculo: 'Cálculo', estimacion: 'Estimación de escenario' }
 
-export function Today({ day, questions, attempts, active, started, onOpen, onResume }) {
+export function Today({ day, questions, attempts, active, slots, isLocked, complete, started, onOpen, onResume }) {
   return (
     <section className="screen">
       <Heading date={formatDate(day)}>Sesión diaria</Heading>
@@ -18,23 +18,32 @@ export function Today({ day, questions, attempts, active, started, onOpen, onRes
       </div>
       <ul className="session-list">
         {questions.map((question, index) => {
+          const slot = slots?.[index]
+          const locked = isLocked(index)
           const completed = attempts.has(question.id)
           const isActive = index === active
           const inProgress = started && isActive
-          const CategoryIcon = categoryIcons[question.category]
+          const CategoryIcon = locked ? LockKeyhole : categoryIcons[question.category]
           const StatusIcon = completed ? CircleCheck : inProgress ? CircleDot : Circle
           return (
             <li key={question.id}>
-              <button type="button" className={isActive ? 'exercise-row active' : 'exercise-row'} onClick={() => onOpen(index)}>
+              <button type="button" className={isActive ? 'exercise-row active' : 'exercise-row'} disabled={locked} onClick={() => onOpen(index)}>
                 <span className="category-icon"><CategoryIcon aria-hidden="true" /></span>
-                <span><strong>{sessionLabels[question.category]}</strong><span className="muted">{question.subcategory}</span></span>
-                <span className="status"><StatusIcon aria-hidden="true" />{completed ? 'Completada' : inProgress ? 'En curso' : 'Pendiente'}</span>
+                {locked ? (
+                  <span><strong>{slot.label}</strong><span className="muted">Disponible a las {String(slot.hour).padStart(2, '0')}:00</span></span>
+                ) : (
+                  <>
+                    <span><strong>{sessionLabels[question.category]}</strong><span className="muted">{slot && `${slot.label} · `}{question.subcategory}</span></span>
+                    <span className="status"><StatusIcon aria-hidden="true" />{completed ? 'Completada' : inProgress ? 'En curso' : 'Pendiente'}</span>
+                  </>
+                )}
               </button>
             </li>
           )
         })}
       </ul>
-      <PrimaryButton onClick={onResume}>{active === -1 ? 'Ver resumen' : started ? 'Continuar sesión' : 'Comenzar sesión'}</PrimaryButton>
+      {(complete || active !== -1) &&
+        <PrimaryButton onClick={onResume}>{complete ? 'Ver resumen' : started ? 'Continuar sesión' : 'Comenzar sesión'}</PrimaryButton>}
     </section>
   )
 }
@@ -57,6 +66,9 @@ export function Question({ question, index, questions, attempts, draft, onDraft,
   const [invalid, setInvalid] = useState(false)
   const [saving, setSaving] = useState(false)
   const estimateId = 'daily-estimate'
+  const scaleNote = question.unit.endsWith(' billions') ? '1 billion = 1.000 millones'
+    : question.unit.endsWith(' trillions') ? '1 trillion = 1.000.000 millones' : null
+  const describedBy = ['estimate-unit', scaleNote && 'estimate-scale', invalid && 'estimate-error'].filter(Boolean).join(' ')
 
   async function submit(event) {
     event.preventDefault()
@@ -91,10 +103,11 @@ export function Question({ question, index, questions, attempts, draft, onDraft,
               inputMode={question.allowSignedInput ? 'text' : 'decimal'} autoComplete="off" spellCheck={false}
               autoCapitalize="off" enterKeyHint="go" placeholder="—" value={draft}
               aria-invalid={invalid || undefined}
-              aria-describedby={invalid ? 'estimate-unit estimate-error' : 'estimate-unit'}
+              aria-describedby={describedBy}
               onChange={event => { onDraft(event.target.value); setInvalid(false) }} />
             <span id="estimate-unit" className="secondary">{question.unit}</span>
           </div>
+          {scaleNote && <p id="estimate-scale" className="muted">{scaleNote}</p>}
         </div>
         {invalid && <p id="estimate-error" className="form-error" role="alert">Ingresa una estimación numérica. Puedes usar coma decimal y signo negativo.</p>}
         <PrimaryButton type="submit">Revelar respuesta</PrimaryButton>

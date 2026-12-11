@@ -158,6 +158,11 @@ strong { font-weight: 600; }
 }
 
 .exercise-row.active { border-color: var(--accent); }
+.exercise-row:disabled {
+  grid-template-columns: 36px minmax(0, 1fr);
+  cursor: default;
+  background: var(--surface);
+}
 .exercise-row strong, .exercise-row .muted { display: block; overflow-wrap: anywhere; }
 .category-icon {
   display: grid;

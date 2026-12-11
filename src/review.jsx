@@ -137,7 +137,7 @@ export function Progress({ attempts, day, days, setDays, onToday }) {
           <details className="methodology">
             <summary>Cómo se mide el error</summary>
             <p>El error mide la diferencia absoluta como porcentaje de la magnitud de la referencia. Para las estimaciones se usa el escenario central. Si la referencia es cero, se muestra la diferencia en la unidad original y se excluye del promedio.</p>
-            <p>La racha cuenta días consecutivos con las tres preguntas respondidas. Los registros anteriores sin categoría cuentan en el total general.</p>
+            <p>La racha cuenta días consecutivos con todas las preguntas de ese día respondidas. Los registros anteriores sin categoría cuentan en el total general.</p>
           </details>
         </>
       )}

@@ -1,13 +1,13 @@
 export const business = [
   {
-    id: 'vale-costo-c1-hierro-2024', subcategory: 'Costo unitario de mineral de hierro', group: 'empresas-latam',
+    id: 'vale-costo-c1-hierro-2024', subcategory: 'C1 cash cost de mineral de hierro', group: 'empresas-latam',
     company: 'Vale', country: 'Brasil', industry: 'Minería', period: '2024', difficulty: 'intermedia',
-    prompt: 'En 2024, ¿cuál fue el costo de caja C1 de los finos de mineral de hierro de Vale, excluidas las compras a terceros?',
+    prompt: 'En 2024, ¿cuál fue el C1 cash cost de los finos de mineral de hierro de Vale, excluidas las compras a terceros?',
     unit: 'USD por tonelada', answer: 21.8, type: 'observado',
-    explanation: 'Vale reportó un costo C1 de USD 21,8 por tonelada, dentro de la guía anual de USD 21,5 a 23.',
+    explanation: 'Vale reportó un C1 cash cost de USD 21,8 por tonelada, dentro de la guía anual de USD 21,5 a 23.',
     relevance: 'El costo por tonelada ayuda a ubicar al productor en la curva de costos. Para inferir un margen de venta, también importan el flete, la calidad del mineral y los demás costos.',
-    anchor: 'Un costo C1 del orden de USD 22 por tonelada.',
-    methodology: 'Costo C1 anual por tonelada según el reporte de resultados de Vale. Se utiliza el alcance publicado, que excluye las compras a terceros.',
+    anchor: 'Un C1 cash cost del orden de USD 22 por tonelada.',
+    methodology: 'C1 cash cost anual por tonelada según el reporte de resultados de Vale. Se utiliza el alcance publicado, que excluye las compras a terceros.',
     sources: [{ label: 'Vale · Resultados financieros del cuarto trimestre y año 2024', url: 'https://www.vale.com/ca/check-out-the-4q24-financial-results' }],
   },
   {
@@ -81,7 +81,7 @@ export const business = [
     company: 'WEG', country: 'Brasil', industry: 'Equipos eléctricos', period: '2024', difficulty: 'introductoria',
     prompt: '¿Qué porcentaje de los ingresos netos de WEG provino de mercados fuera de Brasil en 2024?',
     unit: '% de los ingresos netos', answer: 57, type: 'observado',
-    explanation: 'WEG reportó ingresos netos de BRL 38 mil millones y atribuyó 57 % a los mercados externos.',
+    explanation: 'WEG reportó ingresos netos de BRL 38 billion y atribuyó 57 % a los mercados externos.',
     relevance: 'La mezcla geográfica da contexto a la exposición de la empresa al ciclo industrial internacional y a la conversión de ingresos a reales.',
     anchor: 'Casi seis de cada diez reales de ingreso provinieron de mercados externos.',
     methodology: 'Participación de los mercados externos en los ingresos netos consolidados, según la cifra publicada por WEG para 2024.',

@@ -188,11 +188,11 @@ export const macroExpanded = [
   {
     id: "co-pib-nominal-wdi-2024", subcategory: "Escala del PIB nominal", group: "latinoamerica",
     country: "Colombia", period: "2024", difficulty: "intermedia",
-    prompt: "¿Cuál fue el PIB nominal de Colombia en 2024, medido en miles de millones de dólares?",
-    unit: "miles de millones de USD", answer: 420.5, type: "observado",
-    explanation: "La serie de 2024 para Colombia arroja 420,5 miles de millones de USD.",
+    prompt: "¿Cuál fue el PIB nominal de Colombia en 2024, medido en USD billions?",
+    unit: "USD billions", answer: 420.5, type: "observado",
+    explanation: "La serie de 2024 para Colombia se sitúa en USD 420,5 billion.",
     relevance: "La escala nominal sirve como base para dimensionar el mercado y convertir porcentajes del PIB en montos aproximados en dólares.",
-    anchor: "Unos USD 420 mil millones.",
+    anchor: "Unos USD 420 billion.",
     methodology: "PIB anual a precios corrientes en dólares según WDI. El tipo de cambio afecta la comparación internacional. Se redondea para la referencia.",
     sources: [
       { label: "Banco Mundial · Escala del PIB nominal, Colombia", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=CO" },
@@ -202,11 +202,11 @@ export const macroExpanded = [
   {
     id: "cn-pib-nominal-wdi-2024", subcategory: "Escala del PIB nominal", group: "global",
     country: "China", period: "2024", difficulty: "intermedia",
-    prompt: "¿Cuál fue el PIB nominal de China en 2024, en billones de dólares? Un billón aquí equivale a un millón de millones.",
-    unit: "billones de USD", answer: 18.7, type: "observado",
-    explanation: "La serie de 2024 para China arroja 18,7 billones de USD.",
+    prompt: "¿Cuál fue el PIB nominal de China en 2024, en USD trillions?",
+    unit: "USD trillions", answer: 18.7, type: "observado",
+    explanation: "La serie de 2024 para China se sitúa en USD 18,7 trillion.",
     relevance: "La escala nominal de China ayuda a poner en perspectiva su demanda interna y su peso sobre el comercio internacional.",
-    anchor: "Del orden de USD 19 billones.",
+    anchor: "Del orden de USD 19 trillion.",
     methodology: "PIB a precios corrientes en dólares, dividido por un millón de millones. Se redondea para la referencia.",
     sources: [
       { label: "Banco Mundial · Escala del PIB nominal, China", url: "https://data.worldbank.org/indicator/NY.GDP.MKTP.CD?locations=CN" },
