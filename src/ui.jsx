@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, Building2, Calculator, Globe2 } from 'lucide-rea
 import { categoryLabels } from './questions.js'
 
 export const categoryIcons = { macro: Globe2, business: Building2, reasoning: Calculator }
-export const sessionLabels = { macro: 'Macroeconomía', business: categoryLabels.business, reasoning: 'Estimaciones Fermi' }
+export const sessionLabels = { macro: 'Macroeconomía', business: categoryLabels.business, reasoning: categoryLabels.reasoning }
 
 export function Heading({ date, children, detail }) {
   return (

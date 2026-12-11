@@ -142,6 +142,7 @@ strong { font-weight: 600; }
 
 .session-list, .result-list, .sources ul { padding: 0; list-style: none; }
 .session-list { display: grid; gap: var(--space-2); }
+.daily-exercise { display: grid; gap: var(--space-3); }
 .exercise-row {
   width: 100%;
   min-height: 72px;
@@ -158,11 +159,6 @@ strong { font-weight: 600; }
 }
 
 .exercise-row.active { border-color: var(--accent); }
-.exercise-row:disabled {
-  grid-template-columns: 36px minmax(0, 1fr);
-  cursor: default;
-  background: var(--surface);
-}
 .exercise-row strong, .exercise-row .muted { display: block; overflow-wrap: anywhere; }
 .category-icon {
   display: grid;

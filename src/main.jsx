@@ -5,7 +5,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import '@fontsource/ibm-plex-mono/latin-500.css'
 import { readAttempts, storageKey, streak } from './activity.js'
 import { localDay } from './game.js'
-import { dailySlots, questionById, questionsForDay, twoQuestionStart } from './questions.js'
+import { questionById, questionsForDay, questionsPerExercise, slotsForDay } from './questions.js'
 import { History, Progress } from './review.jsx'
 import { Answer, Complete, Question, Today } from './session.jsx'
 import './style.css'
@@ -68,19 +68,28 @@ function App() {
   }
 
   const questions = questionsForDay(day)
-  const slots = day >= twoQuestionStart ? dailySlots : null
+  const slots = slotsForDay(day)
+  const groupIndex = index => Math.floor(index / questionsPerExercise)
   const dayRows = attempts.filter(item => item.day === day)
   const todayAttempts = new Map(questions.flatMap(question => {
     const attempt = dayRows.find(item => item.questionId === question.id)
     return attempt ? [[question.id, attempt]] : []
   }))
   const dailyWork = work?.day === day ? work : null
-  const isLocked = (index) => Boolean(slots && hour < slots[index].hour && !todayAttempts.has(questions[index].id))
-  const isPending = (question, index) => !todayAttempts.has(question.id) && !isLocked(index)
-  const pendingIndex = questions.findIndex(isPending)
-  const chosenIndex = questions.findIndex((question, index) => question.id === dailyWork?.activeId && isPending(question, index))
-  const active = chosenIndex === -1 ? pendingIndex : chosenIndex
-  const complete = todayAttempts.size === questions.length
+  const exercises = slots.map((slot, i) => {
+    const offset = i * questionsPerExercise
+    const items = questions.slice(offset, offset + questionsPerExercise)
+    const answered = new Map(items.flatMap(question => todayAttempts.has(question.id) ? [[question.id, todayAttempts.get(question.id)]] : []))
+    const pending = items.findIndex(question => !answered.has(question.id))
+    const chosen = items.findIndex(question => question.id === dailyWork?.activeId && !answered.has(question.id))
+    return {
+      ...slot, offset, questions: items, attempts: answered,
+      locked: hour < slot.hour, complete: answered.size === items.length,
+      active: chosen === -1 ? pending : chosen,
+      started: answered.size > 0 || items.some(question => question.id === dailyWork?.activeId),
+    }
+  })
+  const isLocked = index => exercises[groupIndex(index)].locked && !todayAttempts.has(questions[index].id)
   const staleView = view.day && view.day !== day
   const lockedView = view.name === 'exercise' && !staleView && isLocked(view.index)
   const displayed = staleView || lockedView ? { name: 'today' } : view
@@ -96,10 +105,10 @@ function App() {
     go('exercise', { index, day, fromSummary })
   }
 
-  function resume() {
-    if (complete) go('complete', { day })
-    else if (active !== -1) openQuestion(active)
-    else go('today')
+  function resume(group) {
+    const exercise = exercises[group]
+    if (exercise.complete) go('complete', { day, group })
+    else if (exercise.active !== -1 && !exercise.locked) openQuestion(exercise.offset + exercise.active)
   }
 
   function storeDraft(questionId, draft) {
@@ -111,7 +120,7 @@ function App() {
   async function reveal(question, index, estimate) {
     function save() {
       const clockNow = localClock()
-      if (clockNow.day !== day || (slots && clockNow.hour < slots[index].hour)) {
+      if (clockNow.day !== day || clockNow.hour < slots[groupIndex(index)].hour) {
         setClock(clockNow)
         return
       }
@@ -150,23 +159,27 @@ function App() {
   let content
   if (displayed.name === 'exercise') {
     const index = displayed.index
+    const group = groupIndex(index)
+    const exercise = exercises[group]
     const question = questions[index]
     const attempt = todayAttempts.get(question.id)
-    const session = { index, questions, attempts: todayAttempts }
-    const toSummary = () => go('complete', { day })
+    const session = { index: index - exercise.offset, questions: exercise.questions, attempts: exercise.attempts, title: exercise.title }
+    const toSummary = () => go('complete', { day, group })
     content = attempt ? (
       <Answer key={question.id} question={question} attempt={attempt} session={displayed.fromSummary ? null : session}
         onBack={displayed.fromSummary ? toSummary : toToday} backLabel="Resumen"
-        onContinue={displayed.fromSummary ? toSummary : resume}
-        continueLabel={displayed.fromSummary ? 'Volver al resumen' : complete ? 'Ver resumen' : active === -1 ? 'Volver a hoy' : 'Siguiente pregunta'} />
+        onContinue={displayed.fromSummary ? toSummary : () => resume(group)}
+        continueLabel={displayed.fromSummary ? 'Volver al resumen' : exercise.complete ? 'Ver resumen' : 'Siguiente pregunta'} />
     ) : (
       <Question key={question.id} question={question} {...session} onBack={toToday}
         draft={dailyWork?.drafts[question.id] ?? ''} onDraft={value => storeDraft(question.id, value)}
         onReveal={estimate => reveal(question, index, estimate)} />
     )
-  } else if (displayed.name === 'complete' && complete) {
-    content = <Complete day={day} questions={questions} attempts={todayAttempts} streakDays={streak(attempts, day)}
-      onReview={index => openQuestion(index, true)} onProgress={() => go('progress')} />
+  } else if (displayed.name === 'complete' && exercises[displayed.group].complete) {
+    const exercise = exercises[displayed.group]
+    content = <Complete day={day} title={exercise.title} questions={exercise.questions} attempts={exercise.attempts} streakDays={streak(attempts, day)}
+      onReview={index => openQuestion(exercise.offset + index, true)}
+      onNext={exercise.title ? toToday : () => go('progress')} />
   } else if (displayed.name === 'history') {
     content = <History attempts={attempts} day={day} category={category} setCategory={setCategory} period={period} setPeriod={setPeriod}
       onOpen={attempt => go('history-answer', { attempt })} onToday={toToday} />
@@ -178,9 +191,7 @@ function App() {
   } else if (displayed.name === 'progress') {
     content = <Progress attempts={attempts} day={day} days={progressDays} setDays={setProgressDays} onToday={toToday} />
   } else {
-    content = <Today day={day} questions={questions} attempts={todayAttempts} active={active}
-      slots={slots} isLocked={isLocked} complete={complete}
-      started={Boolean(dailyWork) || todayAttempts.size > 0} onOpen={openQuestion} onResume={resume} />
+    content = <Today day={day} questions={questions} attempts={todayAttempts} exercises={exercises} onOpen={openQuestion} onResume={resume} />
   }
 
   return (

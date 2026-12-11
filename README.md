@@ -1,20 +1,20 @@
 # RANGE
 
-RANGE es una PWA en español para entrenar la intuición económica, financiera y cuantitativa desde la perspectiva de un analista de inversiones en Latinoamérica. Cada día propone dos preguntas y alterna entre macroeconomía y mundo real, empresas e industrias, y estimaciones y razonamiento. Ingresa un número y pulsa **Revelar** para ver la referencia, la explicación y tu error.
+RANGE es una PWA en español para entrenar la intuición económica, financiera y cuantitativa desde la perspectiva de un analista de inversiones en Latinoamérica. Cada día propone dos ejercicios de tres preguntas. Cada ejercicio incluye una pregunta de macroeconomía y mundo real, una de empresas e industrias y una de estimaciones y razonamiento. Ingresa un número y pulsa **Revelar** para ver la referencia, la explicación y tu error.
 
-En **Hoy** puedes iniciar o continuar la sesión, responder una pregunta a la vez y revisar el resumen. **Historial** conserva las respuestas en el navegador y permite filtrarlas por fecha o categoría. **Progreso** calcula el error, la evolución y las rachas a partir de esas respuestas.
+En **Hoy** puedes iniciar o continuar cualquiera de los ejercicios disponibles, responder una pregunta a la vez y revisar el resumen. **Historial** conserva las respuestas en el navegador y permite filtrarlas por fecha o categoría. **Progreso** calcula el error, la evolución y las rachas a partir de esas respuestas.
 
-La pregunta de la mañana se abre a las 07:00 y la de la tarde a las 14:00, según la hora local del dispositivo. Ambas quedan disponibles hasta la medianoche. El banco rota 45 sesiones de dos preguntas. El [orden de las ediciones](src/questions.js) usa identificadores estables y las fichas se editan en [src/questions/](src/questions/).
+El ejercicio de la mañana se abre a las 07:00 y el de la tarde a las 14:00, según la hora local del dispositivo. Ambos quedan disponibles hasta la medianoche y se pueden completar en cualquier orden una vez disponibles. El [orden de las ediciones](src/questions.js) usa identificadores estables y las fichas se editan en [src/questions/](src/questions/).
 
 ## Edición del banco
 
-El ciclo de 45 días contiene 90 preguntas, 30 por categoría. Las dos franjas alternan categorías para repartir la práctica.
+El ciclo de 30 días contiene 180 preguntas distintas, 60 por categoría.
 
-| Categoría | Composición del ciclo de 45 días |
+| Categoría | Composición del ciclo de 30 días |
 | --- | --- |
-| Macroeconomía y mundo real | 22 Latinoamérica, 5 economías globales, 3 otras referencias económicas |
-| Empresas e industrias | 30 compañías latinoamericanas de seis países |
-| Estimaciones y razonamiento | 11 magnitudes reales, 10 ejercicios Fermi de negocios, 9 ejercicios físicos y matemáticos |
+| Macroeconomía y mundo real | 48 Latinoamérica, 7 economías globales, 5 otras referencias económicas |
+| Empresas e industrias | 60 preguntas sobre compañías latinoamericanas de seis países |
+| Estimaciones y razonamiento | 23 magnitudes reales, 21 ejercicios Fermi de negocios, 16 ejercicios físicos y matemáticos |
 
 Prioriza Brasil, Chile, Argentina, Perú, Colombia y México. Alterna países, compañías, sectores y métricas dentro de cada edición y entre días consecutivos. En macro, prioriza anclas reutilizables de actividad, cuentas fiscales, mercado laboral, política monetaria y sector externo, junto a comparaciones de crédito, infraestructura y energía. En empresas, alterna magnitudes financieras con rentabilidad, solvencia, escala operativa, economía unitaria, participación, sensibilidad y valorización. Selecciona compañías destacadas por su escala en el mercado local, por su presencia en un índice bursátil público o por su relevancia sectorial. Usa divulgaciones públicas y especifica el período y el alcance de cada métrica.
 

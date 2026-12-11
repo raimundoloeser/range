@@ -8,47 +8,68 @@ import { BackButton, Heading, Metrics, PrimaryButton, Segments, categoryIcons, s
 
 const types = { observado: 'Dato observado', calculo: 'Cálculo', estimacion: 'Estimación de escenario' }
 
-export function Today({ day, questions, attempts, active, slots, isLocked, complete, started, onOpen, onResume }) {
+function ExerciseCard({ exercise, onOpen, onResume }) {
+  const { title, hour, offset, questions, attempts, active, locked, complete, started } = exercise
+  const time = String(hour).padStart(2, '0') + ':00'
+
+  return (
+    <section className="daily-exercise" aria-label={title ?? undefined}>
+      {title && (
+        <div className="session-panel">
+          <div className="split">
+            <h2>{title}</h2>
+            <time className="numeric muted" dateTime={time}>{time}</time>
+          </div>
+          {locked ? (
+            <p className="status"><LockKeyhole aria-hidden="true" />Disponible a las {time} · {questions.length} preguntas</p>
+          ) : (
+            <p className="muted">{attempts.size} de {questions.length} respondidas</p>
+          )}
+        </div>
+      )}
+      {!locked && (
+        <>
+          <ul className="session-list">
+            {questions.map((question, index) => {
+              const completed = attempts.has(question.id)
+              const isActive = index === active
+              const inProgress = started && isActive
+              const CategoryIcon = categoryIcons[question.category]
+              const StatusIcon = completed ? CircleCheck : inProgress ? CircleDot : Circle
+              return (
+                <li key={question.id}>
+                  <button type="button" className={isActive ? 'exercise-row active' : 'exercise-row'} onClick={() => onOpen(offset + index)}>
+                    <span className="category-icon"><CategoryIcon aria-hidden="true" /></span>
+                    <span><strong>{sessionLabels[question.category]}</strong><span className="muted">{question.subcategory}</span></span>
+                    <span className="status"><StatusIcon aria-hidden="true" />{completed ? 'Completada' : inProgress ? 'En curso' : 'Pendiente'}</span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+          <PrimaryButton onClick={onResume}>{complete ? 'Ver resumen' : started ? 'Continuar ejercicio' : 'Comenzar ejercicio'}</PrimaryButton>
+        </>
+      )}
+    </section>
+  )
+}
+
+export function Today({ day, questions, attempts, exercises, onOpen, onResume }) {
   return (
     <section className="screen">
       <Heading date={formatDate(day)}>Sesión diaria</Heading>
       <div className="session-panel">
         <div className="split"><h2>Avance de hoy</h2><span className="numeric amber">{attempts.size} / {questions.length}</span></div>
-        <Segments questions={questions} attempts={attempts} active={active} />
+        <Segments questions={questions} attempts={attempts} />
       </div>
-      <ul className="session-list">
-        {questions.map((question, index) => {
-          const slot = slots?.[index]
-          const locked = isLocked(index)
-          const completed = attempts.has(question.id)
-          const isActive = index === active
-          const inProgress = started && isActive
-          const CategoryIcon = locked ? LockKeyhole : categoryIcons[question.category]
-          const StatusIcon = completed ? CircleCheck : inProgress ? CircleDot : Circle
-          return (
-            <li key={question.id}>
-              <button type="button" className={isActive ? 'exercise-row active' : 'exercise-row'} disabled={locked} onClick={() => onOpen(index)}>
-                <span className="category-icon"><CategoryIcon aria-hidden="true" /></span>
-                {locked ? (
-                  <span><strong>{slot.label}</strong><span className="muted">Disponible a las {String(slot.hour).padStart(2, '0')}:00</span></span>
-                ) : (
-                  <>
-                    <span><strong>{sessionLabels[question.category]}</strong><span className="muted">{slot && `${slot.label} · `}{question.subcategory}</span></span>
-                    <span className="status"><StatusIcon aria-hidden="true" />{completed ? 'Completada' : inProgress ? 'En curso' : 'Pendiente'}</span>
-                  </>
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-      {(complete || active !== -1) &&
-        <PrimaryButton onClick={onResume}>{complete ? 'Ver resumen' : started ? 'Continuar sesión' : 'Comenzar sesión'}</PrimaryButton>}
+      {exercises.map((exercise, index) => (
+        <ExerciseCard key={exercise.offset} exercise={exercise} onOpen={onOpen} onResume={() => onResume(index)} />
+      ))}
     </section>
   )
 }
 
-function SessionHeader({ index, questions, attempts, onBack }) {
+function SessionHeader({ index, questions, attempts, title, onBack }) {
   return (
     <div className="heading">
       <div className="split">
@@ -57,12 +78,13 @@ function SessionHeader({ index, questions, attempts, onBack }) {
           {String(index + 1).padStart(2, '0')}/{String(questions.length).padStart(2, '0')}
         </span>
       </div>
+      {title && <p className="muted">{title}</p>}
       <Segments questions={questions} attempts={attempts} active={index} />
     </div>
   )
 }
 
-export function Question({ question, index, questions, attempts, draft, onDraft, onReveal, onBack }) {
+export function Question({ question, index, questions, attempts, title, draft, onDraft, onReveal, onBack }) {
   const [invalid, setInvalid] = useState(false)
   const [saving, setSaving] = useState(false)
   const estimateId = 'daily-estimate'
@@ -89,7 +111,7 @@ export function Question({ question, index, questions, attempts, draft, onDraft,
 
   return (
     <section className="screen">
-      <SessionHeader index={index} questions={questions} attempts={attempts} onBack={onBack} />
+      <SessionHeader index={index} questions={questions} attempts={attempts} title={title} onBack={onBack} />
       <header className="heading">
         <p className="eyebrow">{categoryLabels[question.category]} · {question.subcategory}</p>
         <h1 tabIndex={-1} className="question-title">{question.prompt}</h1>
@@ -217,10 +239,10 @@ export function ResultRow({ attempt, question, onClick }) {
   )
 }
 
-export function Complete({ day, questions, attempts, streakDays, onReview, onProgress }) {
+export function Complete({ day, title, questions, attempts, streakDays, onReview, onNext }) {
   return (
     <section className="screen">
-      <Heading date={formatDate(day)}>Sesión completada</Heading>
+      <Heading date={formatDate(day)} detail={title}>{title ? 'Ejercicio completado' : 'Sesión completada'}</Heading>
       <Segments questions={questions} attempts={attempts} />
       <Metrics entries={[
         ['Respondidas', `${attempts.size}/${questions.length}`],
@@ -233,7 +255,7 @@ export function Complete({ day, questions, attempts, streakDays, onReview, onPro
           <ResultRow key={question.id} question={question} attempt={attempts.get(question.id)} onClick={() => onReview(i)} />
         ))}</ul>
       </section>
-      <PrimaryButton onClick={onProgress}>Ver mi progreso</PrimaryButton>
+      <PrimaryButton onClick={onNext}>{title ? 'Volver a hoy' : 'Ver mi progreso'}</PrimaryButton>
     </section>
   )
 }

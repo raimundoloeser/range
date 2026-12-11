@@ -1,5 +1,5 @@
 import { dayIndex, relativeError } from './game.js'
-import { questionById, questionsForDay, twoQuestionStart } from './questions.js'
+import { exerciseStart, questionById, questionsForDay } from './questions.js'
 
 export const storageKey = 'range-attempts-v1'
 const renamedUnits = {
@@ -12,6 +12,10 @@ const renamedUnits = {
 function normalizeAttempt(attempt) {
   const question = questionById(attempt.questionId)
   if (!question) return attempt
+  if (attempt.day >= exerciseStart) {
+    const index = questionsForDay(attempt.day).findIndex(entry => entry.id === question.id)
+    if (index !== -1 && index !== attempt.index) attempt = { ...attempt, index }
+  }
   if (question.previousUnit && attempt.unit === question.previousUnit) {
     return {
       ...attempt, unit: question.unit, prompt: question.prompt,
@@ -60,7 +64,7 @@ export function streak(attempts, today) {
   const completed = new Set()
   for (const [day, rows] of groupByDay(attempts)) {
     const current = new Set(rows.map(({ questionId }) => questionId).filter(Boolean))
-    if (day >= twoQuestionStart) {
+    if (day >= exerciseStart) {
       if (questionsForDay(day).every(question => current.has(question.id))) completed.add(dayIndex(day))
     } else {
       const legacy = new Set(rows.filter(row => !row.questionId).map(({ index }) => index))
